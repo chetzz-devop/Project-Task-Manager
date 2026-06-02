@@ -1,0 +1,42 @@
+{% extends 'myapp/base.html' %} {% block title %}Edit Task - Workspace
+{%endblock%} {% block content %}
+<style>
+  .form-card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    max-width: 550px;
+    margin: 2rem auto 0 auto;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .form-actions {
+    display: flex;
+    justify-content: flex-end;
+    gap: 0.75rem;
+    margin-top: 2rem;
+    border-top: 1px solid var(--border);
+    padding-top: 1.5rem;
+  }
+</style>
+
+<div class="form-card">
+  <div class="page-header" style="margin-bottom: 1.5rem">
+    <h2 style="font-size: 1.4rem">Edit Task</h2>
+    <p class="page-subtitle">
+      Update properties, progress metrics, or details for
+      <strong>{{ form.instance.title }}</strong>.
+    </p>
+  </div>
+
+  <form method="POST">
+    {% csrf_token %} {{ form.as_p }}
+
+    <div class="form-actions">
+      <a href="{% url 'viewpage' %}" class="btn btn-secondary">Cancel</a>
+      <button type="submit" class="btn btn-primary">Update Task</button>
+    </div>
+  </form>
+</div>
+{% endblock %}

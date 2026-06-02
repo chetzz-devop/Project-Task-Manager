@@ -1,0 +1,73 @@
+{% extends 'myapp/base.html' %} {% block title %}Delete Task -
+Workspace{%endblock %} {% block content %}
+<style>
+  .confirm-card {
+    background: var(--surface);
+    border: 1px solid var(--danger);
+    border-radius: var(--radius);
+    padding: 2.5rem;
+    max-width: 500px;
+    margin: 4rem auto 0 auto;
+    text-align: center;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.05);
+  }
+
+  .task-details-box {
+    background: var(--danger-light);
+    border: 1px solid #fee2e2;
+    border-radius: calc(var(--radius) - 2px);
+    padding: 1.25rem;
+    margin: 1.5rem 0 2rem 0;
+    text-align: left;
+  }
+
+  .task-details-box p {
+    font-size: 0.95rem;
+    color: var(--text-main);
+    line-height: 1.6;
+  }
+
+  .task-details-box p strong {
+    color: var(--danger);
+  }
+
+  .action-buttons {
+    display: flex;
+    justify-content: center;
+    gap: 0.75rem;
+  }
+</style>
+
+<div class="confirm-card">
+  <h2 style="font-size: 1.4rem; letter-spacing: -0.5px">Remove Task?</h2>
+
+  <div class="task-details-box">
+    <p><strong>Task Title:</strong> {{ object.title }}</p>
+    <p>
+      <strong>Current Status:</strong>
+      <span style="text-transform: capitalize">{{ object.status }}</span>
+    </p>
+  </div>
+
+  <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 2rem">
+    Are you absolutely sure you want to permanently delete this task from the
+    workspace? This action cannot be undone.
+  </p>
+
+  <form method="POST">
+    {% csrf_token %}
+    <div class="action-buttons">
+      <a href="{% url 'displayTaskProject' %}" class="btn btn-secondary"
+        >Cancel</a
+      >
+      <button
+        type="submit"
+        class="btn"
+        style="background: var(--danger); color: white"
+      >
+        Confirm Delete
+      </button>
+    </div>
+  </form>
+</div>
+{% endblock %}

@@ -1,0 +1,221 @@
+{% extends 'myapp/base.html' %} {% load static %} {% block title %}Workspace -
+Home{% endblock %} {% block content %}
+<style>
+  /* Local Dashboard Grid & Component Layouts */
+  .dashboard-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2rem;
+    margin-bottom: 2.5rem;
+  }
+
+  @media (max-width: 768px) {
+    .dashboard-grid {
+      grid-template-columns: 1fr;
+    }
+  }
+
+  .card {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 2rem;
+  }
+
+  .card-title {
+    font-size: 1.15rem;
+    font-weight: 700;
+    margin-bottom: 1.5rem;
+    color: var(--text-main);
+    letter-spacing: -0.3px;
+  }
+
+  .chart-wrapper {
+    width: 100%;
+    max-width: 260px;
+    margin: 0 auto;
+    height: 260px;
+  }
+
+  .stats-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 0.75rem;
+  }
+
+  .stats-item {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 0.875rem 1.25rem;
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+  }
+
+  .stats-label {
+    font-size: 0.9rem;
+    font-weight: 600;
+  }
+
+  .stats-count {
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--primary);
+  }
+
+  /* Projects Section Styling */
+  .projects-section {
+    margin-top: 3rem;
+  }
+
+  .section-title {
+    font-size: 1.3rem;
+    font-weight: 700;
+    margin-bottom: 1.25rem;
+  }
+
+  .projects-list {
+    list-style: none;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+
+  .project-item {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: var(--radius);
+    padding: 1.5rem;
+    transition: border-color 0.2s ease;
+  }
+
+  .project-item:hover {
+    border-color: var(--border-hover);
+  }
+
+  .project-name {
+    font-weight: 700;
+    font-size: 1.05rem;
+    margin-bottom: 0.35rem;
+  }
+
+  .project-text {
+    color: var(--text-muted);
+    font-size: 0.9rem;
+    line-height: 1.5;
+  }
+
+  .view-link-wrapper {
+    margin-bottom: 2rem;
+  }
+</style>
+
+<div class="view-link-wrapper">
+  <a href="{% url 'displayTaskProject' %}" class="btn btn-secondary">
+    <span>View All Projects & Tasks →</span>
+  </a>
+</div>
+
+<div class="dashboard-grid">
+  <div class="card">
+    <h3 class="card-title">Task Distribution</h3>
+    <div class="chart-wrapper">
+      <canvas id="statusChart"></canvas>
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Task Summary by Status</h3>
+    <ul class="stats-list">
+      {% for item in status_counts %}
+      <li class="stats-item">
+        <span class="stats-label">{{ item.status|title }}</span>
+        <span class="stats-count">{{ item.total }} tasks</span>
+      </li>
+      {% empty %}
+      <li
+        class="stats-item"
+        style="color: var(--text-muted); font-size: 0.9rem"
+      >
+        No metric data tracking.
+      </li>
+      {% endfor %}
+    </ul>
+  </div>
+</div>
+
+<div class="card" style="margin-bottom: 3rem">
+  <h3 class="card-title" style="font-size: 1.3rem; margin-bottom: 0.5rem">
+    Add a New Project
+  </h3>
+  <p
+    style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1.75rem"
+  >
+    Initialize a brand new team workspace directory partition.
+  </p>
+
+  <form method="POST">
+    {% csrf_token %} {{ projectform.as_p }}
+
+    <div style="display: flex; justify-content: flex-end; margin-top: 0.5rem">
+      <button
+        type="submit"
+        class="btn btn-primary"
+        style="padding-left: 2rem; padding-right: 2rem"
+      >
+        Save Project
+      </button>
+    </div>
+  </form>
+</div>
+
+{% if projects %}
+<div class="projects-section">
+  <h2 class="section-title">Your Active Spaces</h2>
+  <ul class="projects-list">
+    {% for project in projects %}
+    <li class="project-item">
+      <div class="project-name">{{ project.title }}</div>
+      <div class="project-text">{{ project.desc }}</div>
+    </li>
+    {% endfor %}
+  </ul>
+</div>
+{% endif %}
+
+<script>
+  const statusLabels = [{% for item in status_counts %}"{{ item.status|title }}",{% endfor %}];
+  const statusValues = [{% for item in status_counts %}{{ item.total }},{% endfor %}];
+
+  const ctx = document.getElementById("statusChart").getContext("2d");
+  new Chart(ctx, {
+    type: "doughnut",
+    data: {
+      labels: statusLabels,
+      datasets: [{
+        label: "Number of Tasks",
+        data: statusValues,
+        backgroundColor: ['#46e59b', '#06b6d4', '#e91717', '#10b981', '#ec4899'],
+        borderWidth: 2,
+        borderColor: '#ffffff'
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: {
+        legend: {
+          position: 'bottom',
+          labels: {
+            boxWidth: 12,
+            font: { family: "'Plus Jakarta Sans', sans-serif", size: 11 },
+            color: '#71717a'
+          }
+        }
+      }
+    }
+  });
+</script>
+{% endblock %}
